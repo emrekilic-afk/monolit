@@ -35,9 +35,10 @@
     }
 
     html, body {
+      position: fixed;
+      inset: 0;
       width: 100%;
       height: 100%;
-      height: 100dvh;
       overflow: hidden;
       overscroll-behavior: none;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -45,18 +46,12 @@
       background: #050814;
     }
 
-    body {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    /* Vertical Mobile-First Container — Full Bleed on Phones */
+    /* Vertical Mobile-First Container — Strictly Full-Screen on All Phones */
     #app {
-      position: relative;
+      position: fixed;
+      inset: 0;
       width: 100%;
       height: 100%;
-      height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -64,8 +59,16 @@
       transition: background 0.5s ease;
     }
 
-    @media (min-width: 640px) and (hover: hover) {
+    @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+      body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
       #app {
+        position: relative;
+        inset: auto;
         max-width: 480px;
         height: min(94dvh, 880px);
         border-radius: 28px;
@@ -182,7 +185,7 @@
     /* Stats Strip */
     .stats-bar {
       display: grid;
-      grid-template-columns: 1.35fr 1fr 1fr;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr);
       gap: 7px;
     }
 
@@ -289,14 +292,16 @@
     main#stage-wrap {
       position: relative;
       z-index: 2;
-      flex: 1;
+      flex: 1 1 0;
       width: 100%;
-      min-height: 220px;
+      min-height: 0;
       overflow: hidden;
       touch-action: none;
     }
 
     canvas#gameCanvas {
+      position: absolute;
+      inset: 0;
       display: block;
       width: 100%;
       height: 100%;
@@ -1766,6 +1771,7 @@
         if (appEl) {
           appEl.style.background = `linear-gradient(165deg, ${currentTheme.bgTop} 0%, ${currentTheme.bgMid} 52%, ${currentTheme.bgBot} 100%)`;
         }
+        document.documentElement.style.background = currentTheme.bgTop;
         document.body.style.background = currentTheme.bgTop;
       }
 
@@ -2071,6 +2077,7 @@
       function resizeBgCanvas() {
         const appEl = document.getElementById("app");
         const rect = appEl.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         bgW = rect.width;
         bgH = rect.height;
@@ -2205,6 +2212,7 @@
       function resizeFxCanvas() {
         const appEl = document.getElementById("app");
         const rect = appEl.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         fxW = rect.width;
         fxH = rect.height;
@@ -2389,11 +2397,12 @@
 
       function resizeCanvas() {
         const rect = stageWrap.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvasW = Math.max(200, rect.width);
-        canvasH = Math.max(200, rect.height);
-        canvas.width = Math.floor(canvasW * dpr);
-        canvas.height = Math.floor(canvasH * dpr);
+        canvasW = rect.width;
+        canvasH = rect.height;
+        canvas.width = Math.max(1, Math.floor(canvasW * dpr));
+        canvas.height = Math.max(1, Math.floor(canvasH * dpr));
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         recomputeLayout();
       }
@@ -3551,13 +3560,30 @@
       }
 
       window.addEventListener("resize", handleResize);
+      window.addEventListener("orientationchange", () => {
+        setTimeout(handleResize, 120);
+      });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", handleResize);
+      }
+
+      if (typeof ResizeObserver !== "undefined") {
+        const ro = new ResizeObserver(() => {
+          handleResize();
+        });
+        ro.observe(document.getElementById("app"));
+        ro.observe(stageWrap);
+      }
 
       window.onload = function () {
         loadSave();
         updateSoundButton();
-        handleResize();
         startCampaignLevel(0);
-        requestAnimationFrame(gameLoop);
+        handleResize();
+        requestAnimationFrame(() => {
+          handleResize();
+          requestAnimationFrame(gameLoop);
+        });
       };
     })();
   </script>
@@ -3599,9 +3625,10 @@
     }
 
     html, body {
+      position: fixed;
+      inset: 0;
       width: 100%;
       height: 100%;
-      height: 100dvh;
       overflow: hidden;
       overscroll-behavior: none;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -3609,18 +3636,12 @@
       background: #050814;
     }
 
-    body {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    /* Vertical Mobile-First Container — Full Bleed on Phones */
+    /* Vertical Mobile-First Container — Strictly Full-Screen on All Phones */
     #app {
-      position: relative;
+      position: fixed;
+      inset: 0;
       width: 100%;
       height: 100%;
-      height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -3628,8 +3649,16 @@
       transition: background 0.5s ease;
     }
 
-    @media (min-width: 640px) and (hover: hover) {
+    @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+      body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
       #app {
+        position: relative;
+        inset: auto;
         max-width: 480px;
         height: min(94dvh, 880px);
         border-radius: 28px;
@@ -3746,7 +3775,7 @@
     /* Stats Strip */
     .stats-bar {
       display: grid;
-      grid-template-columns: 1.35fr 1fr 1fr;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr);
       gap: 7px;
     }
 
@@ -3853,14 +3882,16 @@
     main#stage-wrap {
       position: relative;
       z-index: 2;
-      flex: 1;
+      flex: 1 1 0;
       width: 100%;
-      min-height: 220px;
+      min-height: 0;
       overflow: hidden;
       touch-action: none;
     }
 
     canvas#gameCanvas {
+      position: absolute;
+      inset: 0;
       display: block;
       width: 100%;
       height: 100%;
@@ -5330,6 +5361,7 @@
         if (appEl) {
           appEl.style.background = `linear-gradient(165deg, ${currentTheme.bgTop} 0%, ${currentTheme.bgMid} 52%, ${currentTheme.bgBot} 100%)`;
         }
+        document.documentElement.style.background = currentTheme.bgTop;
         document.body.style.background = currentTheme.bgTop;
       }
 
@@ -5635,6 +5667,7 @@
       function resizeBgCanvas() {
         const appEl = document.getElementById("app");
         const rect = appEl.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         bgW = rect.width;
         bgH = rect.height;
@@ -5769,6 +5802,7 @@
       function resizeFxCanvas() {
         const appEl = document.getElementById("app");
         const rect = appEl.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         fxW = rect.width;
         fxH = rect.height;
@@ -5953,11 +5987,12 @@
 
       function resizeCanvas() {
         const rect = stageWrap.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvasW = Math.max(200, rect.width);
-        canvasH = Math.max(200, rect.height);
-        canvas.width = Math.floor(canvasW * dpr);
-        canvas.height = Math.floor(canvasH * dpr);
+        canvasW = rect.width;
+        canvasH = rect.height;
+        canvas.width = Math.max(1, Math.floor(canvasW * dpr));
+        canvas.height = Math.max(1, Math.floor(canvasH * dpr));
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         recomputeLayout();
       }
@@ -7115,13 +7150,30 @@
       }
 
       window.addEventListener("resize", handleResize);
+      window.addEventListener("orientationchange", () => {
+        setTimeout(handleResize, 120);
+      });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", handleResize);
+      }
+
+      if (typeof ResizeObserver !== "undefined") {
+        const ro = new ResizeObserver(() => {
+          handleResize();
+        });
+        ro.observe(document.getElementById("app"));
+        ro.observe(stageWrap);
+      }
 
       window.onload = function () {
         loadSave();
         updateSoundButton();
-        handleResize();
         startCampaignLevel(0);
-        requestAnimationFrame(gameLoop);
+        handleResize();
+        requestAnimationFrame(() => {
+          handleResize();
+          requestAnimationFrame(gameLoop);
+        });
       };
     })();
   </script>
